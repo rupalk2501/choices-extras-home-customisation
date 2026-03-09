@@ -141,7 +141,7 @@ choices-extras-home-customisation
 ## 1. Clone the repository
 
 ```
-git clone https://github.com/YOUR_USERNAME/choices-extras-home-customisation.git
+git clone https://github.com/rupalk2501/choices-extras-home-customisation.git
 ```
 
 ## 2. Navigate to the project directory
