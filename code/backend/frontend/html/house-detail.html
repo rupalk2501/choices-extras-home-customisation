@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>House Details</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #f9f9f9;
+      color: #2d3748;
+    }
+  
+    .container {
+      max-width: 900px;
+      margin: 30px auto;
+      padding: 25px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+    }
+  
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-weight: 600;
+      font-size: 1.8rem;
+      color: #2d3748;
+    }
+  
+    .carousel-container {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+  
+    .carousel-image {
+      width: 100%;
+      max-height: 400px;
+      object-fit: cover;
+      border-radius: 12px;
+    }
+  
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 15px;
+      margin-bottom: 20px;
+    }
+  
+    .info-item {
+      padding: 12px;
+      background: #f1f5f9;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      color: #4a5568;
+    }
+  
+    #map {
+      height: 300px;
+      border-radius: 12px;
+      margin: 20px 0;
+    }
+  
+    #layout-img {
+      width: 100%;
+      max-height: 300px;
+      object-fit: contain;
+      border-radius: 12px;
+    }
+  
+    #house-description {
+      margin: 20px 0;
+      line-height: 1.6;
+      color: #4a5568;
+    }
+  
+    .btn-container {
+      text-align: center;
+      margin-top: 30px;
+    }
+  
+    button,
+    .back-btn {
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: 500;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s ease, transform 0.2s;
+    }
+  
+    button {
+      background: linear-gradient(to right, #667eea, #764ba2);
+      color: white;
+    }
+  
+    button:hover {
+      background: linear-gradient(to right, #5a6fd1, #6a409c);
+      transform: translateY(-2px);
+    }
+  
+    .back-btn {
+      background-color: #6c63ff;
+      color: white;
+      margin-top: 10px;
+    }
+  
+    .back-btn:hover {
+      background-color: #574fd6;
+    }
+  
+    /* Spinner */
+    #spinner-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background-color: rgba(255, 255, 255, 0.5);
+      backdrop-filter: blur(6px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      flex-direction: column;
+      z-index: 9999;
+    }
+  
+    .spinner {
+      border: 6px solid #f3f3f3;
+      border-top: 6px solid #3a6ea5;
+      border-radius: 50%;
+      width: 60px;
+      height: 60px;
+      animation: spin 1s linear infinite;
+      margin-bottom: 20px;
+    }
+  
+    #spinner-overlay p {
+      font-size: 18px;
+      color: #333;
+      font-weight: 500;
+      animation: fadeInOut 2s ease-in-out infinite;
+    }
+  
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  
+    @keyframes fadeInOut {
+      0%, 100% { opacity: 0.7; }
+      50% { opacity: 1; }
+    }
+  </style>
+  
+</head>
+<body>
+    <div style="text-align: center; margin-top: 20px;">
+        <button class="back-btn" onclick="goBack()">← Back to House List</button>
+      </div>
+      
+
+<div class="container">
+  <h2>Loading...</h2>
+
+  <!-- Image Carousel -->
+  <div class="carousel-container">
+    <img id="carousel-img" class="carousel-image" src="" alt="House Image">
+    <div style="margin-top: 10px;">
+      <button onclick="showPrev()">←</button>
+      <button onclick="showNext()">→</button>
+    </div>
+  </div>
+
+  <!-- House Info -->
+  <div class="info-grid" id="info-grid"></div>
+  <div id="house-description"></div>
+
+  <!-- Layout Image -->
+  <h3>🏗️ Layout Image</h3>
+  <img id="layout-img" />
+
+  <!-- Map -->
+  <h3>🗺️ House Location</h3>
+  <div id="map"></div>
+
+  <!-- Reserve Button -->
+  <div class="btn-container">
+    <button id="reserveBtn">Reserve This House</button>
+    <br />
+    
+  </div>
+</div>
+
+
+<div id="spinner-overlay">
+    <div class="spinner"></div>
+    <p>Taking you to customization...</p>
+  </div>
+  
+
+
+<script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+<script>
+    const urlParams = new URLSearchParams(window.location.search);
+    const houseId = urlParams.get("id");
+    const token = localStorage.getItem("token");
+  
+    let images = [];
+    let currentIndex = 0;
+  
+    async function fetchHouseDetails() {
+  const token = localStorage.getItem("token");
+  try {
+    const res = await fetch(`http://127.0.0.1:5000/house/view/${houseId}`, {
+      headers: {
+        "Authorization": `Bearer ${token}`
+      }
+    });
+
+    const house = await res.json();
+    console.log("Fetched house:", house);
+
+    if (!res.ok || !house || !house.name) {
+      alert("Failed to load house details.");
+      return;
+    }
+
+    document.querySelector("h2").textContent = house.name;
+    document.getElementById("house-description").textContent = house.description || "No description available.";
+    document.getElementById("layout-img").src = house.layout_image ? `http://127.0.0.1:5000${house.layout_image}` : "";
+
+    const infoHTML = `
+  <div class="info-item">📍 <strong>Location:</strong> ${house.location || 'N/A'}</div>
+  <div class="info-item">📫 <strong>Postcode:</strong> ${house.postcode || 'N/A'}</div>
+  <div class="info-item">💷 <strong>Price:</strong> £${house.base_price || 'N/A'}</div>
+  <div class="info-item">🛏️ <strong>Bedrooms:</strong> ${house.bedrooms || 0}</div>
+  <div class="info-item">🛁 <strong>Bathrooms:</strong> ${house.bathrooms || 0}</div>
+  <div class="info-item">📐 <strong>Area:</strong> ${house.area || 'N/A'} sqft</div>
+  <div class="info-item">🚗 <strong>Parking:</strong> ${house.parking || 'N/A'}</div>
+  <div class="info-item">🌿 <strong>Garden/Balcony:</strong> ${house.garden_balcony || 'N/A'}</div>
+`;
+
+    document.getElementById("info-grid").innerHTML = infoHTML;
+
+    images = house.images || [];
+    currentIndex = 0;
+    showImage(currentIndex);
+
+    if (house.latitude && house.longitude) {
+      const map = L.map('map').setView([house.latitude, house.longitude], 14);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+      L.marker([house.latitude, house.longitude]).addTo(map).bindPopup(house.name);
+    }
+
+    // MOVE THIS BLOCK HERE 
+    if (house.status === "reserved") {
+      document.getElementById("reserveBtn").style.display = "none";
+
+      const reservedMessage = document.createElement("p");
+      reservedMessage.textContent = "This house is already reserved.";
+      reservedMessage.style.color = "crimson";
+      reservedMessage.style.fontWeight = "bold";
+      reservedMessage.style.marginTop = "10px";
+
+      document.querySelector(".btn-container").prepend(reservedMessage);
+    }
+
+  } catch (err) {
+    console.error("Error fetching house details:", err);
+    alert("Something went wrong while loading the house.");
+  }
+}
+
+
+
+
+    function showImage(index) {
+      const img = document.getElementById("carousel-img");
+      if (images.length > 0) {
+        img.src = "http://127.0.0.1:5000" + images[index];
+      } else {
+        img.src = "";
+      }
+    }
+  
+    function showPrev() {
+      if (images.length === 0) return;
+      currentIndex = (currentIndex - 1 + images.length) % images.length;
+      showImage(currentIndex);
+    }
+  
+    function showNext() {
+      if (images.length === 0) return;
+      currentIndex = (currentIndex + 1) % images.length;
+      showImage(currentIndex);
+    }
+  
+    function getTokenPayload() {
+  const token = localStorage.getItem("token");
+  if (!token) return null;
+  const base64Payload = token.split('.')[1];
+  const payload = atob(base64Payload);
+  return JSON.parse(payload);
+}
+
+const payload = getTokenPayload();
+const userRole = payload?.role;
+
+if (userRole === "Developer") {
+  document.getElementById("reserveBtn").style.display = "none"; // hide reserve button
+}
+
+
+    document.getElementById("reserveBtn").addEventListener("click", async () => {
+      const res = await fetch("http://127.0.0.1:5000/house/api/houses/reserve", {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ house_id: houseId })
+      });
+  
+      const data = await res.json();
+  
+      if (res.ok) {
+  // Save the reserved house ID
+        localStorage.setItem("house_id", houseId);
+
+  // Show spinner and redirect
+        document.getElementById("spinner-overlay").style.display = "flex";
+        setTimeout(() => {
+            window.location.href = "customize-house.html";
+        }, 1200);
+        
+
+      } else {
+        const shouldUnreserve = confirm(data.error + "\nDo you want to unreserve your existing house?");
+        if (shouldUnreserve) {
+          const unres = await fetch("http://127.0.0.1:5000/house/selected-choices/unreserve-house", {
+            method: "POST",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ house_id: houseId })
+          });
+  
+          if (unres.ok) {
+            document.getElementById("reserveBtn").click();
+          } else {
+            alert("Failed to unreserve.");
+          }
+        }
+      }
+    });
+
+    
+
+  
+    function goBack() {
+      window.location.href = "view-houses.html";
+    }
+  
+    fetchHouseDetails();
+  </script>
+  
+
+</body>
+</html>

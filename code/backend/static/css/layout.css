@@ -1,0 +1,44 @@
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 32px;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* For pages that use the “photo + overlay” style */
+.page--hero {
+  background: url("/static/images/background.png") no-repeat center center fixed;
+  background-size: cover;
+}
+
+.page--hero::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.92), rgba(255,255,255,0.86));
+  z-index: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: 1200px;
+  position: relative;
+  z-index: 1;
+}
+
+.container--narrow {
+  max-width: 520px;
+}
+
+/* Card used for forms (login/register etc.) */
+.card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 2rem;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+}

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>House Invoice</title>
+    <style>
+      body {
+        font-family: 'Poppins', sans-serif;
+        margin: 0;
+        padding: 0;
+        color: #2d3748;
+        font-size: 14px;
+        line-height: 1.6;
+        background: #f9f9f9;
+      }
+    
+      .header {
+        background: linear-gradient(to right, #a8edea, #5ac8fa);
+        color: #1a202c;
+        padding: 30px 40px;
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+      }
+    
+      .header-left h1 {
+        font-size: 28px;
+        margin-bottom: 10px;
+      }
+    
+      .header-left p,
+      .header-right p {
+        margin: 6px 0;
+      }
+    
+      .header-right {
+        text-align: right;
+      }
+    
+      .logo {
+        max-height: 50px;
+        margin-bottom: 8px;
+      }
+    
+      .section {
+        padding: 30px 40px;
+        background: white;
+        margin-bottom: 20px;
+        border-radius: 10px;
+        box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+      }
+    
+      h2 {
+        font-size: 16px;
+        color: #2c5282;
+        margin-top: 30px;
+        margin-bottom: 10px;
+        border-bottom: 1px solid #e2e8f0;
+        padding-bottom: 4px;
+      }
+    
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+        font-size: 13.5px;
+      }
+    
+      th, td {
+        padding: 10px;
+        border: 1px solid #e2e8f0;
+        text-align: left;
+      }
+    
+      th {
+        background: #edf2f7;
+        color: #2d3748;
+      }
+    
+      tr:nth-child(even) {
+        background-color: #f9fafb;
+      }
+    
+      .summary {
+        margin-top: 25px;
+        font-size: 15px;
+      }
+    
+      .summary p {
+        margin: 6px 0;
+      }
+    
+      strong {
+        font-weight: 600;
+      }
+      .color-swatch {
+      display: inline-block;
+      width: 18px;
+      height: 18px;
+      border: 1px solid #333;
+      margin-left: 8px;
+    }
+
+    </style>
+    
+</head>
+<body>
+
+<div class="header">
+    <div class="header-left">
+        <h1>INVOICE</h1>
+        <p><strong>Date:</strong> {{ order.created_at.strftime('%Y-%m-%d') }}</p>
+
+
+        <p><strong>Invoice No:</strong> {{ order._id }}</p>
+    </div>
+    <div class="header-right">
+        <img src="{{ logo_path }}" alt="Company Logo" style="width: 120px; height: auto;" />
+        <p><strong>Home Choice Co.</strong></p>
+        <p>123 Demo Street</p>
+        <p>London, UK</p>
+        <p>Email: info@homechoice.com</p>
+    </div>
+</div>
+
+<div class="section">
+    <h2>Invoice To</h2>
+    <p><strong>Name:</strong> {{ user.name }}</p>
+    <p><strong>Email:</strong> {{ user.email }}</p>
+
+    <h2>House Details</h2>
+    <p><strong>House Name:</strong> {{ house.name }}</p>
+    <p><strong>Location:</strong> {{ house.location }}</p>
+    <p><strong>Layout:</strong> {{ house.layout }}</p>
+    <p><strong>Base Price:</strong> £{{ '%.2f' | format(order.base_price | default(0)) }}</p>
+
+    <h2>Standard Choices</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Price (£)</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in selected_standard %}
+            <tr>
+                <td>{{ item.name }} ({{ item.category }})</td>
+                <td>Included</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="2">No standard selections made.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% if all_extras %}
+    <h2>Extra Choices</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Feature</th>
+                <th>Price (£)</th>
+            </tr>
+        </thead>
+        <tbody>
+          {% for label, data in all_extras.items() %}
+          <tr>
+              <td>
+                  {{ label }}
+                  {% if data.color_hex %}
+                    <span class="color-swatch" style="background-color: {{ data.color_hex }}"></span> ({{ data.color_hex }})
+                  {% endif %}
+              </td>
+              <td>{{ '{:,.2f}'.format(data['price'] if data['price'] else 0) }}</td>
+          </tr>
+          {% endfor %}
+          
+        </tbody>
+    </table>
+    {% endif %}
+
+    <div class="summary">
+        <p><strong>Extras Cost:</strong> £{{ '%.2f' | format(order.extras_cost | default(0)) }}</p>
+        <p><strong>Total Cost:</strong> <strong>£{{ '%.2f' | format(order.total_cost | default(0)) }}</strong></p>
+    </div>
+</div>
+
+</body>
+</html>

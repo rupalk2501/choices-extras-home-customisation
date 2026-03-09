@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login/Signup</title>
+  <style>
+    body {
+      text-align: center;
+      font-family: Arial, sans-serif;
+      background-color: #f9f9f9;
+    }
+
+    h1 {
+      margin-top: 30px;
+    }
+
+    .role-container {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 40px;
+      margin-top: 40px;
+      flex-wrap: wrap;
+    }
+
+    .role-card {
+      background-color: #000;
+      padding: 20px;
+      border-radius: 12px;
+      width: 200px;
+      color: white;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .role-card img {
+      width: 160px;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+      display: block;
+      margin: 0 auto 10px;
+      background-color: #fff;
+    }
+
+    .role-card h3 {
+      margin: 10px 0 5px;
+      font-size: 16px;
+    }
+
+    .role-card a {
+      text-decoration: none;
+      color: #dbaaff;
+      font-weight: bold;
+      font-size: 14px;
+      transition: color 0.3s ease;
+    }
+
+    .role-card a:hover {
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+  <h1>Select Your Role</h1>
+
+  <div class="role-container">
+    <div class="role-card" onclick="selectRole('buyer')" style="cursor: pointer;">
+      <img src="/static/images/ezgif-28fae0564d20b0.gif" alt="Buyer GIF">
+      <h3>🏠 Home Buyer</h3>
+      <a href="#" onclick="selectRole('buyer')">Login/Register</a>
+    </div>
+
+    <div class="role-card" onclick="selectRole('developer')" style="cursor: pointer;">
+      <img src="/static/images/ezgif-272652a581ca2d.gif" alt="Developer GIF">
+      <h3>🏗 Home Developer</h3>
+      <a href="#" onclick="selectRole('developer')">Login/Register</a>
+    </div>
+
+    <div class="role-card" onclick="selectRole('supplier')" style="cursor: pointer;">
+      <img src="/static/images/ezgif-2f052e529a7d80.gif" alt="Supplier GIF">
+      <h3>📦 Supplier</h3>
+      <a href="#" onclick="selectRole('supplier')">Login/Register</a>
+    </div>
+  </div>
+
+  <script>
+    function selectRole(role) {
+      localStorage.setItem("selectedRole", role);
+      window.location.href = "login.html";
+    }
+  </script>
+</body>
+</html>

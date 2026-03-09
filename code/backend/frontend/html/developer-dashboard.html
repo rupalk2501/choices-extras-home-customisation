@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Developer Dashboard</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: url('background.png') no-repeat center center fixed;
+      background-size: cover;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 2rem;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,0,0,0.8), rgba(0,0,0,0.75));
+      z-index: 0;
+    }
+
+    .dashboard-container {
+      position: relative;
+      width: 100%;
+      max-width: 1200px;
+      display: flex;
+      flex-direction: column;
+      z-index: 1;
+    }
+
+    .dashboard-header {
+      text-align: center;
+      margin-bottom: 2rem;
+      color: #fff;
+    }
+
+    .dashboard-header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .dashboard-header p {
+      font-size: 1.2rem;
+      color: #ccc;
+    }
+
+    .main-panel {
+      flex: 1;
+      background: rgba(24, 24, 28, 0.95);
+      border-radius: 24px;
+      padding: 2rem;
+      color: #fff;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    }
+
+    .main-panel h2 {
+      margin-bottom: 1.5rem;
+    }
+
+    .button-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 1.5rem;
+    }
+
+    .dashboard-button {
+      background-color: rgba(46, 46, 56, 0.8);
+      color: #fff;
+      border: none;
+      border-radius: 16px;
+      padding: 1.5rem;
+      font-size: 1.1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .dashboard-button::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: linear-gradient(180deg, #6366F1, #8B5CF6);
+      transform: scaleY(0);
+      transform-origin: top;
+      transition: transform 0.3s ease;
+    }
+
+    .dashboard-button:hover {
+      background-color: rgba(54, 54, 68, 0.9);
+      transform: translateX(5px);
+    }
+
+    .dashboard-button:hover::before {
+      transform: scaleY(1);
+    }
+
+    .button-icon {
+      font-size: 2rem;
+      margin-right: 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 60px;
+      height: 60px;
+      background-color: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .button-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .button-title {
+      font-weight: 600;
+      margin-bottom: 0.3rem;
+    }
+
+    .button-description {
+      font-size: 0.85rem;
+      color: #a0a0b0;
+      font-weight: 400;
+    }
+
+    .dashboard-button.logout {
+      background-color: rgba(180, 40, 40, 0.8);
+    }
+
+    .dashboard-button.logout:hover {
+      background-color: rgba(200, 30, 30, 0.9);
+    }
+
+    .dashboard-button.logout::before {
+      background: linear-gradient(180deg, #b91c1c, #ef4444);
+    }
+  </style>
+</head>
+<body>
+  <div class="dashboard-container">
+    <div class="dashboard-header">
+      <h1>Developer Dashboard</h1>
+      <p>Manage listings, track orders, and view notifications</p>
+    </div>
+
+    <div class="main-panel">
+      <h2>Welcome Back!</h2>
+      <div class="button-grid">
+        <a href="add-house.html" style="text-decoration: none;">
+          <button class="dashboard-button">
+            <div class="button-icon">➕</div>
+            <div class="button-text">
+              <div class="button-title">Add House</div>
+              <div class="button-description">List new properties for buyers to explore</div>
+            </div>
+          </button>
+        </a>
+
+        <a href="view-houses.html" style="text-decoration: none;">
+          <button class="dashboard-button">
+            <div class="button-icon">🏘️</div>
+            <div class="button-text">
+              <div class="button-title">View Houses</div>
+              <div class="button-description">Manage and update listed properties</div>
+            </div>
+          </button>
+        </a>
+
+        <a href="orders.html" style="text-decoration: none;">
+          <button class="dashboard-button">
+            <div class="button-icon">📦</div>
+            <div class="button-text">
+              <div class="button-title">View Orders</div>
+              <div class="button-description">Track purchases made by buyers</div>
+            </div>
+          </button>
+        </a>
+
+        <button class="dashboard-button logout" onclick="logout()">
+          <div class="button-icon">🚪</div>
+          <div class="button-text">
+            <div class="button-title">Logout</div>
+            <div class="button-description">Sign out and return to login screen</div>
+          </div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function logout() {
+      localStorage.clear();
+      alert("You have been logged out.");
+      window.location.href = "login-selection.html";
+    }
+  </script>
+</body>
+</html>

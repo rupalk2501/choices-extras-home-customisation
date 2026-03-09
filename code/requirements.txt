@@ -1,0 +1,9 @@
+Flask
+Flask-Cors
+Flask-JWT-Extended
+pymongo
+dnspython
+reportlab
+requests
+xhtml2pdf
+gunicorn

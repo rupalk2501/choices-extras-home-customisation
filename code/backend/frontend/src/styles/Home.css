@@ -1,0 +1,31 @@
+.home-container {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    text-align: center;
+    background: white;
+}
+
+.home-title {
+    font-size: 40px;
+    font-weight: bold;
+    color: blue;
+}
+
+.home-subtitle {
+    font-size: 18px;
+    margin: 10px 0;
+}
+
+.home-button {
+    padding: 10px 20px;
+    font-size: 18px;
+    color: white;
+    background: blue;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-top: 15px;
+}

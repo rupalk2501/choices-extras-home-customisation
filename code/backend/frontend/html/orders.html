@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Order Tracking</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #f9f9f9;
+  padding: 2rem;
+  min-height: 100vh;
+  color: #333;
+}
+
+header {
+  background: #6c63ff;
+  color: white;
+  padding: 1.5rem 2rem;
+  border-radius: 16px;
+  margin-bottom: 2rem;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+header h1 {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+}
+
+button {
+  padding: 10px 20px;
+  background-color: #6c63ff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+button:hover {
+  background-color: #574fd6;
+}
+
+main {
+  max-width: 1200px;
+  margin: auto;
+  background: white;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  color: #333;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  word-wrap: break-word;
+  background-color: white;
+}
+
+th, td {
+  padding: 1rem;
+  border-bottom: 1px solid #ddd;
+  vertical-align: middle;
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+th {
+  background-color: #f1f5f9;
+  color: #333;
+  font-weight: 600;
+}
+
+td {
+  background-color: #fff;
+  color: #444;
+}
+
+th:nth-child(1), td:nth-child(1) { width: 18%; }
+th:nth-child(2), td:nth-child(2) { width: 22%; }
+th:nth-child(3), td:nth-child(3) { width: 15%; }
+th:nth-child(4), td:nth-child(4) { width: 15%; }
+th:nth-child(5), td:nth-child(5) { width: 30%; }
+
+.download-btn {
+  background-color: #4CAF50;
+  color: white;
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background-color 0.3s ease;
+}
+
+.download-btn:hover {
+  background-color: #3c8f43;
+}
+
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>📦 Orders</h1>
+    <button onclick="goBack()">← Back to Dashboard</button>
+  </header>
+
+  <main>
+    <h2>Your Orders</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Order ID</th>
+          <th>House</th>
+          <th>Order</th>
+          <th>Total Cost</th>
+          <th>Invoice</th>
+        </tr>
+      </thead>
+      <tbody id="orders-table-body">
+        <!-- Filled dynamically -->
+      </tbody>
+    </table>
+  </main>
+
+  <div id="spinner-overlay" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.6);z-index:9999;justify-content:center;align-items:center;">
+    <div class="spinner"></div>
+  </div>
+
+  <style>
+  .spinner {
+    border: 6px solid #f3f3f3;
+    border-top: 6px solid #7f5af0;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    animation: spin 0.8s linear infinite;
+  }
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  </style>
+
+  <script src="static/js/config.js"></script>
+  <script src="static/js/orders.js"></script>
+  <script src="static/js/auth.js"></script>
+
+  <script>
+    function goBack() {
+      const role = localStorage.getItem("role");
+      const dashboardMap = {
+        "Home Buyer": "buyer-dashboard.html",
+        "Developer": "developer-dashboard.html",
+        "Supplier": "supplier-dashboard.html",
+      };
+      window.location.href = dashboardMap[role] || "login.html";
+    }
+  </script>
+
+</body>
+</html>

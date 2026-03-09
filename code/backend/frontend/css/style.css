@@ -1,0 +1,133 @@
+/* Global Styles */
+body, html {
+    margin: 0;
+    padding: 0;
+    font-family: 'Arial', sans-serif;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100vh;
+    text-align: center;
+    background: #ffffff;
+}
+
+/* Hero Section (Background Image) */
+.hero-section {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.background {
+    width: 100%;
+    height: 100vh;
+    object-fit: cover;
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+/* Main Content */
+.content {
+    position: relative;
+    z-index: 2;
+    color: #ffffff;
+    text-shadow: 2px 2px 5px rgba(0, 0, 0, 0.3);
+}
+
+h1 {
+    font-size: 3rem;
+    margin-bottom: 10px;
+}
+
+p {
+    font-size: 1.2rem;
+    margin-bottom: 30px;
+}
+
+/* Animation Section */
+.animations {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.animations img {
+    width: 120px;
+    height: auto;
+}
+
+/* Login Button */
+.login-btn {
+    background-color: #007BFF;
+    color: white;
+    font-size: 1.5rem;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.login-btn:hover {
+    background-color: #0056b3;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    h1 {
+        font-size: 2.5rem;
+    }
+
+    p {
+        font-size: 1rem;
+    }
+
+    .animations img {
+        width: 100px;
+    }
+
+    .login-btn {
+        font-size: 1.2rem;
+        padding: 12px 25px;
+    }
+}
+
+.role-container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px; /* Space between items */
+    margin-top: 30px;
+}
+
+.role-box {
+    text-align: center;
+    width: 250px; /* Set a fixed width for all role boxes */
+}
+
+.role-box img {
+    width: 200px;  /* Set equal width */
+    height: 200px; /* Set equal height */
+    object-fit: contain; /* Ensures the images fit within the given space */
+    display: block;
+    margin: 0 auto;
+}
+
+.role-box h3 {
+    margin-top: 10px;
+    font-size: 18px;
+    font-weight: bold;
+}
+
+.role-box a {
+    text-decoration: none;
+    color: #6a1b9a;
+    font-weight: 600;
+    font-size: 14px;
+    display: block;
+    margin-top: 5px;
+}

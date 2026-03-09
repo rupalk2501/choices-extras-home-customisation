@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Signup</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: 'Poppins', sans-serif;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      overflow-x: hidden;
+      position: relative;
+    }
+    
+    /* Animated background shapes */
+    .shape {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      animation: float 15s infinite ease-in-out;
+    }
+    
+    .shape:nth-child(1) {
+      width: 200px;
+      height: 200px;
+      top: 10%;
+      left: 10%;
+      animation-delay: 0s;
+    }
+    
+    .shape:nth-child(2) {
+      width: 300px;
+      height: 300px;
+      bottom: -150px;
+      right: 20%;
+      animation-delay: 3s;
+    }
+    
+    .shape:nth-child(3) {
+      width: 150px;
+      height: 150px;
+      bottom: 20%;
+      left: 20%;
+      animation-delay: 7s;
+    }
+    
+    @keyframes float {
+      0% { transform: translateY(0) rotate(0deg); }
+      50% { transform: translateY(-20px) rotate(5deg); }
+      100% { transform: translateY(0) rotate(0deg); }
+    }
+
+    .form-container {
+      background: rgba(255, 255, 255, 0.95);
+      padding: 2.5rem;
+      border-radius: 16px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.2);
+      width: 100%;
+      max-width: 420px;
+      text-align: center;
+      position: relative;
+      z-index: 10;
+      backdrop-filter: blur(5px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .logo {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      margin: 0 auto 1.5rem;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .logo i {
+      font-size: 40px;
+      color: white;
+    }
+
+    h2 {
+      font-size: 28px;
+      color: #333;
+      margin-bottom: 1rem;
+      font-weight: 600;
+    }
+    
+    .subtitle {
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 1.5rem;
+    }
+
+    #selected-role-container {
+      background: rgba(102, 126, 234, 0.1);
+      color: #667eea;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 500;
+      display: inline-block;
+      margin-bottom: 20px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .input-group {
+      position: relative;
+    }
+    
+    .input-group i {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #999;
+    }
+
+    input {
+      padding: 1rem 1rem 1rem 45px;
+      font-size: 16px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      transition: all 0.3s;
+      width: 100%;
+      background-color: #f7f7f7;
+    }
+
+    input:focus {
+      border-color: #667eea;
+      outline: none;
+      background-color: #fff;
+      box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.15);
+    }
+
+    button {
+      padding: 1rem;
+      font-size: 16px;
+      border: none;
+      background: linear-gradient(to right, #667eea, #764ba2);
+      color: #fff;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    button:hover {
+      background: linear-gradient(to right, #5a6fd1, #6a409c);
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+    }
+    
+    button:active {
+      transform: translateY(0);
+    }
+
+    a {
+      color: #667eea;
+      font-size: 14px;
+      text-decoration: none;
+      transition: color 0.3s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    a:hover {
+      color: #764ba2;
+      text-decoration: underline;
+    }
+    
+    .error-message {
+      background: #ffebee;
+      color: #d32f2f;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 16px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    .success-message {
+      background: #e8f5e9;
+      color: #2e7d32;
+      padding: 12px;
+      border-radius: 8px;
+      margin-top: 16px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    
+    /* Password strength indicator */
+    .password-strength {
+      width: 100%;
+      height: 4px;
+      background: #eee;
+      margin-top: -10px;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    
+    .password-strength-bar {
+      height: 100%;
+      width: 0;
+      transition: width 0.3s, background 0.3s;
+    }
+    
+    .password-feedback {
+      font-size: 12px;
+      text-align: left;
+      margin-top: 5px;
+      color: #666;
+    }
+  </style>
+</head>
+<body>
+  <!-- Background shapes -->
+  <div class="shape"></div>
+  <div class="shape"></div>
+  <div class="shape"></div>
+
+  <div class="form-container">
+    <div class="logo">
+      <i class="fas fa-user-plus"></i>
+    </div>
+    
+    <h2>Create an Account</h2>
+    <p class="subtitle">Join us and get started with your journey</p>
+    
+    <div id="selected-role-container">
+      <i class="fas fa-user-tag"></i>
+      Role: <span id="selected-role"></span>
+    </div>
+
+    <form id="signup-form">
+      <div class="input-group">
+        <i class="fas fa-user"></i>
+        <input type="text" id="name" placeholder="Full Name" required />
+      </div>
+      
+      <div class="input-group">
+        <i class="fas fa-envelope"></i>
+        <input type="email" id="email" placeholder="Email Address" required />
+      </div>
+      
+      <div class="input-group">
+        <i class="fas fa-lock"></i>
+        <input type="password" id="password" placeholder="Password" required autocomplete="new-password" />
+      </div>
+      
+      <div class="password-strength">
+        <div class="password-strength-bar"></div>
+      </div>
+      <div class="password-feedback"></div>
+      
+      <button type="submit">
+        Create Account <i class="fas fa-arrow-right" style="margin-left: 5px;"></i>
+      </button>
+    </form>
+
+    <a href="login.html">
+      <i class="fas fa-sign-in-alt"></i>
+      Already have an account? <strong>Login</strong>
+    </a>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      // Get selected role from localStorage and format it nicely
+      const roleParam = localStorage.getItem("selectedRole") || "buyer";
+      
+      // Convert to display-friendly label
+      const displayRole = roleParam === "buyer" ? "Home Buyer"
+                          : roleParam === "developer" ? "Home Developer"
+                          : roleParam === "supplier" ? "Supplier"
+                          : "Not Selected";
+                          
+      document.getElementById("selected-role").innerText = displayRole;
+      
+      // Setup password strength meter
+      const passwordInput = document.getElementById("password");
+      const strengthBar = document.querySelector(".password-strength-bar");
+      const feedback = document.querySelector(".password-feedback");
+      
+      passwordInput.addEventListener("input", function() {
+        const password = this.value;
+        let strength = 0;
+        let message = "";
+        
+        // Basic checks
+        if (password.length > 6) strength += 20;
+        if (password.length > 10) strength += 20;
+        if (/[A-Z]/.test(password)) strength += 20;
+        if (/[0-9]/.test(password)) strength += 20;
+        if (/[^A-Za-z0-9]/.test(password)) strength += 20;
+        
+        // Update UI
+        strengthBar.style.width = strength + "%";
+        
+        if (strength < 40) {
+          strengthBar.style.background = "#ff5252";
+          message = "Weak password - try adding numbers and special characters";
+        } else if (strength < 80) {
+          strengthBar.style.background = "#ffab40";
+          message = "Medium strength - consider making it longer";
+        } else {
+          strengthBar.style.background = "#4caf50";
+          message = "Strong password - good job!";
+        }
+        
+        feedback.textContent = password.length > 0 ? message : "";
+      });
+    });
+
+    document.getElementById("signup-form").addEventListener("submit", async function(event) {
+      event.preventDefault();
+
+      const name = document.getElementById("name").value;
+      const email = document.getElementById("email").value;
+      const password = document.getElementById("password").value;
+      const role = localStorage.getItem("selectedRole"); // Get role from storage
+
+      // Show loading state on button
+      const button = this.querySelector("button");
+      const originalButtonText = button.innerHTML;
+      button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...';
+      button.disabled = true;
+      
+      // Remove any existing messages
+      const existingMsg = document.querySelector('.error-message, .success-message');
+      if (existingMsg) existingMsg.remove();
+
+      if (!role) {
+        // Create error message element
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'error-message';
+        errorDiv.innerHTML = '<i class="fas fa-exclamation-circle"></i> Error: Role not selected. Please go back and choose a role.';
+        this.appendChild(errorDiv);
+        
+        // Reset button
+        button.innerHTML = originalButtonText;
+        button.disabled = false;
+        return;
+      }
+
+      try {
+        const response = await fetch("http://127.0.0.1:5000/auth/signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ name, email, password, role })
+        });
+
+        const result = await response.json();
+        
+        if (response.ok) {
+          // Success message
+          const successDiv = document.createElement('div');
+          successDiv.className = 'success-message';
+          successDiv.innerHTML = `<i class="fas fa-check-circle"></i> ${result.message || "Account created successfully!"}`;
+          this.appendChild(successDiv);
+          
+          alert("Account created successfully!");
+
+          // Redirect after a short delay
+          setTimeout(() => {
+            window.location.href = "login.html";
+          }, 1500);
+        } else {
+          // Error message
+          const errorDiv = document.createElement('div');
+          errorDiv.className = 'error-message';
+          errorDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${result.error || "An error occurred during signup."}`;
+          this.appendChild(errorDiv);
+          
+          // Reset button
+          button.innerHTML = originalButtonText;
+          button.disabled = false;
+        }
+      } catch (error) {
+        console.error("Signup Error:", error);
+        
+        // Network error message
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'error-message';
+        errorDiv.innerHTML = '<i class="fas fa-wifi"></i> Network error! Check backend connection.';
+        this.appendChild(errorDiv);
+        
+        // Reset button
+        button.innerHTML = originalButtonText;
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>

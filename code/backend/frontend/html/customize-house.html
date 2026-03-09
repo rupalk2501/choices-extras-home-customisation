@@ -1,0 +1,1305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Customize Your House</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #6366F1;
+      --primary-dark: #4f46e5;
+    }
+  
+    body {
+      font-family: 'Poppins', sans-serif;
+      background: linear-gradient(to right, #fdfbfb, #ebedee);
+      margin: 0;
+      padding: 0;
+    }
+  
+    header {
+      background: linear-gradient(90deg, #4b6cb7, #182848);
+      color: white;
+      padding: 20px;
+      text-align: center;
+      position: relative;
+    }
+  
+    .btn-top {
+      position: absolute;
+      left: 20px;
+      top: 20px;
+      background-color: white;
+      color: var(--primary);
+      border: none;
+      padding: 8px 16px;
+      font-weight: 600;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+  
+    .container {
+      max-width: 1000px;
+      margin: 20px auto;
+      background: white;
+      padding: 30px;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+      border: 1px solid #e4e4e4;
+    }
+  
+    .info {
+      margin-bottom: 20px;
+    }
+  
+    .house-layout {
+      width: 100%;
+      max-height: 400px;
+      object-fit: contain;
+      border-radius: 10px;
+      margin-bottom: 30px;
+    }
+  
+    .room-group {
+      margin-bottom: 20px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+  
+    .room-header {
+      background-color: var(--primary);
+      color: white;
+      padding: 15px 20px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+  
+    .room-options {
+      display: none;
+      padding: 15px;
+      background-color: #f7f9fa;
+    }
+  
+    .room-options.active {
+      display: block;
+    }
+  
+    .option-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+  
+    .option-group-title {
+      font-weight: bold;
+      font-size: 16px;
+      margin: 10px 0 5px;
+    }
+  
+    .option-card {
+      flex: 0 0 calc(50% - 0.5rem);
+      max-width: calc(50% - 0.5rem);
+      background: #fff;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid #e0e0e0;
+      transition: 0.3s;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-sizing: border-box;
+    }
+  
+    .option-card:hover {
+      transform: scale(1.02);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    }
+  
+    .option-card img {
+      width: 80px;
+      height: 80px;
+      object-fit: cover;
+      border-radius: 6px;
+    }
+  
+    .option-card.selected {
+      border-color: var(--primary);
+      background-color: #e6f0ff;
+    }
+  
+    .option-title {
+      font-weight: bold;
+    }
+  
+    .option-price {
+      font-size: 14px;
+      color: #666;
+    }
+  
+    .total-price {
+      font-size: 22px;
+      text-align: right;
+      color: var(--primary);
+      font-weight: 600;
+      margin-top: 30px;
+    }
+  
+    .actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 30px;
+    }
+  
+    .btn {
+      padding: 12px 20px;
+      font-size: 16px;
+      border: none;
+      background: var(--primary);
+      color: white;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+  
+    .btn:hover {
+      background-color: var(--primary-dark);
+    }
+  
+    .arrow {
+      transition: transform 0.2s ease;
+    }
+  
+    .arrow.rotate {
+      transform: rotate(90deg);
+    }
+    .option-subgroup {
+  border: 1px dashed #ccc;
+  padding: 10px;
+  margin: 10px 0;
+  border-radius: 6px;
+}
+.option-card img {
+  transition: transform 0.3s ease;
+}
+
+.option-card:hover img {
+  transform: scale(1.1);
+}
+
+
+  </style>
+  
+</head>
+<body>
+
+<header>
+  <button class="btn-top" onclick="goToDashboard()">← Back</button>
+  <h1>Dream Home Customizer</h1>
+  <p>Personalize your reserved house, room by room</p>
+</header>
+
+<div class="container">
+  <div class="info">
+    <h2 id="house-name">Loading...</h2>
+    <p><strong>Location:</strong> <span id="house-location"></span></p>
+    <p><strong>Base Price:</strong> <span id="base-price">£0</span></p>
+  </div>
+
+  <img id="layout-image" class="house-layout" src="" alt="Layout Image" />
+  <div id="customization-sections"></div>
+
+  <div class="actions">
+    <div class="total-price">Total: <span id="total-cost">£0</span></div>
+    <button class="btn" onclick="placeOrder()">Place Order</button>
+  </div>
+</div>
+
+<script>
+const API = "http://127.0.0.1:5000";
+let selections = {};
+let basePrice = 0;
+let selectedCustomColor = null;
+
+const SINGLE_SELECTION_SUBGROUPS = new Set([
+  "Paint Colors",
+  "Wall Panels / Accent Walls",
+  "Carpet",
+  "Laminate",
+  "Engineered Wood",
+  "Solid Hardwood",
+  "Luxury Vinyl Tile",
+  "Bed Frame",
+  "Mattress",
+  "Wardrobe",
+  "Ceiling",
+  "Lamps",
+  "Options",
+  "Tap Styles",
+  "Fan Options",
+  "Fixtures",
+  "Cabinets",
+  "Countertops",
+  "Backsplash"
+]);
+
+function isExclusiveSelection(groupSelector) {
+  if (!groupSelector) return false;
+
+  const normalized = groupSelector.toLowerCase();
+
+  // GROUPS that allow only 1 selection shared across them
+  if (
+    normalized.includes("carpet") ||
+    normalized.includes("laminate") ||
+    normalized.includes("engineered wood") ||
+    normalized.includes("solid hardwood") ||
+    normalized.includes("luxury vinyl tile")
+  ) return "flooring";
+
+  if (
+    normalized.includes("freestanding baths") ||
+    normalized.includes("straight baths")
+  ) return "bath";
+
+  if (
+    normalized.includes("types") &&
+    normalized.includes("shower")
+  ) return "shower";
+
+  if (normalized.includes("bedside table")) return "bedside";
+
+  if (normalized.includes("blinds")) return "blinds";
+  if (normalized.includes("curtains")) return "curtains";
+
+  // 1 in each of these
+  if (normalized.includes("paint colors")) return "wall-paint";
+  if (normalized.includes("wall panels") || normalized.includes("accent walls")) return "wall-accent";
+
+  if (normalized.includes("bed frame")) return "bed-frame";
+  if (normalized.includes("mattress")) return "mattress";
+  if (normalized.includes("wardrobe")) return "wardrobe";
+  if (normalized.includes("ceiling")) return "ceiling";
+  if (normalized.includes("lamps")) return "lamps";
+  if (normalized.includes("basin")) return "basin";
+  if (normalized.includes("tap styles")) return "tap";
+  if (normalized.includes("fan options") || normalized.includes("ventilation")) return "ventilation";
+  if (normalized.includes("cabinets")) return "cabinets";
+  if (normalized.includes("countertops") || normalized.includes("worktop")) return "worktop";
+  if (normalized.includes("backsplash")) return "backsplash";
+
+  // This stays multi-select
+  if (normalized.includes("storage & accessories")) return false;
+
+  // Default = multi-select
+  return false;
+}
+
+
+
+const DEFAULT_ROOMS = {
+  "Kitchen": 1,
+  "Hall": 1
+};
+
+const ROOM_OPTIONS = {
+  "Bedroom": {
+    "Wall Finish": {
+  "Paint Colors": [
+    { name: "Matt Emulsion - White", price: 0, color: "#ffffff" },
+    { name: "Matt Emulsion - Cream", price: 0, color: "#FFF8DC" },
+    { name: "Matt Emulsion - Soft Grey", price: 10, color: "#D3D3D3" },
+    { name: "Matt Emulsion - Sage Green", price: 15, color: "#9CAF88" },
+    { name: "Matt Emulsion - Pale Blue", price: 15, color: "#B0E0E6" },
+    { name: "Satin Finish - White", price: 25, color: "#FEFEFE" },
+    { name: "Satin Finish - Cream", price: 25, color: "#FFFDD0" },
+    { name: "Custom Colour", price: 50, custom: true }
+  ],
+  "Wall Panels / Accent Walls": [
+  {
+    name: "Soft Paneling - Sage Green",
+    price: 150,
+    image: "/static/options/walls/soft-green-panel.jpg"
+  },
+  {
+    name: "Black Geometric Wall",
+    price: 180,
+    image: "/static/options/walls/black-geometric.jpg"
+  },
+  {
+    name: "Chevron Panel - White",
+    price: 160,
+    image: "/static/options/walls/chevron-white.jpg"
+  },
+  {
+    name: "Luxury Black-Gold Grid Panel",
+    price: 200,
+    image: "/static/options/walls/black-gold-luxury.jpg"
+  }
+]
+},
+   "Flooring": {
+  "Carpet": [
+    { name: "Carpet - Standard Beige", price: 0, color: "#f5f5dc" },
+    { name: "Carpet - Premium Plush (Grey)", price: 120, color: "#a9a9a9" },
+    { name: "Carpet - Premium Plush (Cream)", price: 120, color: "#fffdd0" },
+    { name: "Carpet - Premium Plush (Dark Gray)", price: 120, color: "#555555" }
+  ],
+  "Laminate": [
+  {
+    name: "Laminate - Cocoa Oak",
+    price: 85,
+    image: "/static/options/floorings/laminate-dark.jpg"
+  },
+  {
+    name: "Laminate - Light Grey Oak",
+    price: 90,
+    image: "/static/options/floorings/laminate-light.jpg"
+  }
+],
+
+"Engineered Wood": [
+  {
+    name: "Engineered Wood - Light Maple",
+    price: 180,
+    image: "/static/options/floorings/Engineered-Wood1.webp"
+  },
+  {
+    name: "Engineered Wood - Natural Oak",
+    price: 190,
+    image: "/static/options/floorings/Engineered-Wood2.webp"
+  }
+],
+
+"Solid Hardwood": [
+  {
+    name: "Solid Hardwood - Dark Walnut",
+    price: 275,
+    image: "/static/options/floorings/solidhardwood1.jpg"
+  },
+  {
+    name: "Solid Hardwood - Classic Herringbone",
+    price: 300,
+    image: "/static/options/floorings/solidhardwood2.jpg"
+  }
+],
+
+"Luxury Vinyl Tile": [
+  {
+    name: "Luxury Vinyl Tile - Grey Oak",
+    price: 150,
+    image: "/static/options/floorings/Luxury-Vinyl-Tile1.jpg"
+  },
+  {
+    name: "Luxury Vinyl Tile - Charcoal Slate",
+    price: 160,
+    image: "/static/options/floorings/Luxury-Vinyl-Tile2.jpg"
+  }
+],
+
+    },
+   "Furnishings": {
+  "Bed Frame": [
+    {
+      name: "Single - Wooden Frame",
+      price: 120,
+      image: "/static/options/furnishings/single-bed-1.jpg"
+    },
+    {
+      name: "Single - Storage Frame",
+      price: 180,
+      image: "/static/options/furnishings/single-bed-2.jpg"
+    },
+    {
+      name: "Double - Wooden Frame",
+      price: 180,
+      image: "/static/options/furnishings/double-bed-1.jpg"
+    },
+    {
+      name: "Double - Storage Frame",
+      price: 220,
+      image: "/static/options/furnishings/double-bed-2.jpg"
+    }
+  ],
+  "Mattress": [
+    { name: "Premium Spring", price: 180 },
+    { name: "Memory Foam", price: 250 },
+    { name: "Hybrid Spring & Foam", price: 320 },
+    { name: "Luxury Pocket Spring", price: 450 }
+  ]
+},
+  "Storage Solutions": {
+  "Wardrobe": [
+    {
+      name: "Wardrobe - Modern Grey",
+      price: 100,
+      image: "/static/options/storage/wardrobe1.jpg"
+    },
+    {
+      name: "Wardrobe - Blue with Mirror",
+      price: 150,
+      image: "/static/options/storage/wardrobe2.jpg"
+    },
+    {
+      name: "Wardrobe - Dark Oak Mirror",
+      price: 160,
+      image: "/static/options/storage/wardrobe3.jpg"
+    },
+    {
+      name: "Wardrobe - Natural Oak",
+      price: 180,
+      image: "/static/options/storage/wardrobe4.jpg"
+    }
+  ],
+  "Bedside Table": [
+    {
+      name: "Bedside Table - Grey Modern",
+      price: 40,
+      image: "/static/options/storage/bstable1.jpg"
+    },
+    {
+      name: "Bedside Table - Rustic Oak",
+      price: 60,
+      image: "/static/options/storage/bstable2.webp"
+    },
+    {
+      name: "Bedside Table - Cream + Oak Top",
+      price: 65,
+      image: "/static/options/storage/bstable3.jpg"
+    },
+    {
+      name: "Bedside Table - Designer Grooves",
+      price: 75,
+      image: "/static/options/storage/bstable4.webp"
+    }
+  ]
+},
+    "Lighting": {
+  "Ceiling": [
+    { name: "Standard Ceiling Light", price: 150 },
+    { name: "Ceiling Fan with Light", price: 250 }
+  ],
+  "Lamps": [
+    { name: "Bedside Lamps - Standard (Pair)", price: 80 },
+    { name: "Bedside Lamps - Premium (Pair)", price: 120 }
+  ]
+},
+"Window Treatments": {
+  "Blinds": [
+    { name: "Venetian Blinds", price: 80 },
+    { name: "Roman Blinds", price: 120 }
+  ],
+  "Curtains": [
+    { name: "Standard Curtains", price: 140 },
+    { name: "Blackout Curtains", price: 180 }
+  ]
+}
+  },
+
+  "Bathroom": {
+    "Wall Finish": {
+  "Paint Colors": [
+    { name: "Matt Emulsion - White", price: 0, color: "#ffffff" },
+    { name: "Matt Emulsion - Cream", price: 0, color: "#FFF8DC" },
+    { name: "Matt Emulsion - Soft Grey", price: 10, color: "#D3D3D3" },
+    { name: "Matt Emulsion - Sage Green", price: 15, color: "#9CAF88" },
+    { name: "Matt Emulsion - Pale Blue", price: 15, color: "#B0E0E6" },
+    { name: "Satin Finish - White", price: 25, color: "#FEFEFE" },
+    { name: "Satin Finish - Cream", price: 25, color: "#FFFDD0" },
+    { name: "Custom Colour", price: 50, custom: true }
+  ],
+  "Wall Panels / Accent Walls": [
+  {
+    name: "Soft Paneling - Sage Green",
+    price: 150,
+    image: "/static/options/walls/soft-green-panel.jpg"
+  },
+  {
+    name: "Black Geometric Wall",
+    price: 180,
+    image: "/static/options/walls/black-geometric.jpg"
+  },
+  {
+    name: "Chevron Panel - White",
+    price: 160,
+    image: "/static/options/walls/chevron-white.jpg"
+  },
+  {
+    name: "Luxury Black-Gold Grid Panel",
+    price: 200,
+    image: "/static/options/walls/black-gold-luxury.jpg"
+  }
+]
+    }, 
+    "Flooring": {
+  "Laminate": [
+  {
+    name: "Laminate - Cocoa Oak",
+    price: 85,
+    image: "/static/options/floorings/laminate-dark.jpg"
+  },
+  {
+    name: "Laminate - Light Grey Oak",
+    price: 90,
+    image: "/static/options/floorings/laminate-light.jpg"
+  }
+],
+
+"Engineered Wood": [
+  {
+    name: "Engineered Wood - Light Maple",
+    price: 180,
+    image: "/static/options/floorings/Engineered-Wood1.webp"
+  },
+  {
+    name: "Engineered Wood - Natural Oak",
+    price: 190,
+    image: "/static/options/floorings/Engineered-Wood2.webp"
+  }
+],
+
+"Solid Hardwood": [
+  {
+    name: "Solid Hardwood - Dark Walnut",
+    price: 275,
+    image: "/static/options/floorings/solidhardwood1.jpg"
+  },
+  {
+    name: "Solid Hardwood - Classic Herringbone",
+    price: 300,
+    image: "/static/options/floorings/solidhardwood2.jpg"
+  }
+],
+
+"Luxury Vinyl Tile": [
+  {
+    name: "Luxury Vinyl Tile - Grey Oak",
+    price: 150,
+    image: "/static/options/floorings/Luxury-Vinyl-Tile1.jpg"
+  },
+  {
+    name: "Luxury Vinyl Tile - Charcoal Slate",
+    price: 160,
+    image: "/static/options/floorings/Luxury-Vinyl-Tile2.jpg"
+  }
+],
+    },
+    "Basin": {
+  "Options": [  
+    {
+      name: "Countertop Basin",
+      price: 180,
+      image: "/static/options/basins/basin1.jpg"
+    },
+    {
+      name: "Vanity Unit with Basin",
+      price: 280,
+      image: "/static/options/basins/basin2.webp"
+    },
+    {
+      name: "Standard Pedestal Basin",
+      price: 0,
+      image: "/static/options/basins/basin3.jpg"
+    },
+    {
+      name: "Wall-Hung Basin",
+      price: 150,
+      image: "/static/options/basins/basin4.avif"
+    }
+  ]
+  }, 
+    "Bath": {
+  "Freestanding Baths": [
+    {
+      name: "Freestanding Bath",
+      price: 650,
+      image: "/static/options/bath/bath1.jpg"
+    },
+    {
+      name: "Freestanding Bath - Marble Finish",
+      price: 750,
+      image: "/static/options/bath/bath3.jpg"
+    }
+  ],
+  "Straight Baths": [
+    {
+      name: "Standard Straight Bath (Type 1)",
+      price: 0,
+      image: "/static/options/bath/bath2.webp"
+    },
+    {
+      name: "Standard Straight Bath (Type 2)",
+      price: 0,
+      image: "/static/options/bath/bath4.webp"
+    }
+  ]
+},
+
+   "Shower Options": {
+  "Types": [
+    {
+      name: "Standard Electric Shower",
+      price: 180,
+      image: "/static/options/shower/shower1.jpg"
+    },
+    {
+      name: "Thermostatic Mixer Shower",
+      price: 250,
+      image: "/static/options/shower/shower2.webp"
+    }
+  ]
+},
+
+"Taps & Fixtures": {
+    "Tap Styles": [
+      {
+        name: "Brushed Nickel Taps",
+        price: 220,
+        image: "/static/options/tap/tap1.webp"
+      },
+      {
+        name: "Gold/Brass Effect Taps",
+        price: 280,
+        image: "/static/options/tap/tap2.webp"
+      }
+    ]
+  },
+
+"Heating": {
+  "Heating Types": [
+    { name: "Standard Radiator", price: 0 },
+    { name: "Heated Towel Rail - Chrome", price: 150 },
+    { name: "Heated Towel Rail - Premium Finish", price: 220 },
+    { name: "Underfloor Heating", price: 450 }
+  ]
+},
+
+"Storage & Accessories": {
+  "Options": [
+    { name: "Standard Mirror", price: 0 },
+    { name: "Illuminated Mirror", price: 180 },
+    { name: "Mirrored Cabinet", price: 220 },
+    { name: "Storage Unit - Wall Mounted", price: 180 },
+    { name: "Storage Unit - Floor Standing", price: 250 },
+    { name: "Glass Shower Shelf", price: 60 },
+    { name: "Towel Rings/Hooks", price: 0 },
+    { name: "Premium Accessories Set", price: 120 }
+  ]
+},
+
+"Lighting": {
+  "Fixtures": [
+    { name: "Standard Ceiling Light", price: 0 },
+    { name: "Recessed Spotlights", price: 220 },
+    { name: "LED Mirror Light", price: 180 },
+    { name: "Waterproof Shower Light", price: 120 }
+  ]
+},
+
+"Ventilation": {
+  "Fan Options": [
+    { name: "Standard Extractor Fan", price: 0 },
+    { name: "Quiet Extractor Fan", price: 80 },
+    { name: "Humidity Sensing Fan", price: 120 },
+    { name: "Premium Silent Fan with Light", price: 180 }
+  ]
+}
+},
+
+
+
+  "Kitchen": {
+  "Wall Finish": {
+    "Paint Colors": [
+      { "name": "Matt Emulsion - White", "price": 0, "color": "#ffffff" },
+      { "name": "Matt Emulsion - Cream", "price": 0, "color": "#FFF8DC" },
+      { "name": "Matt Emulsion - Soft Grey", "price": 10, "color": "#D3D3D3" },
+      { "name": "Matt Emulsion - Sage Green", "price": 15, "color": "#9CAF88" },
+      { "name": "Matt Emulsion - Pale Blue", "price": 15, "color": "#B0E0E6" },
+      { "name": "Satin Finish - White", "price": 25, "color": "#FEFEFE" },
+      { "name": "Satin Finish - Cream", "price": 25, "color": "#FFFDD0" },
+      { "name": "Custom Colour", "price": 50, "custom": true }
+    ],
+    "Wall Panels / Accent Walls": [
+      { "name": "Soft Paneling - Sage Green", "price": 150, "image": "/static/options/walls/soft-green-panel.jpg" },
+      { "name": "Black Geometric Wall", "price": 180, "image": "/static/options/walls/black-geometric.jpg" },
+      { "name": "Chevron Panel - White", "price": 160, "image": "/static/options/walls/chevron-white.jpg" },
+      { "name": "Luxury Black-Gold Grid Panel", "price": 200, "image": "/static/options/walls/black-gold-luxury.jpg" }
+    ]
+  },
+  "Flooring": {
+    "Laminate": [
+      { "name": "Laminate - Cocoa Oak", "price": 85, "image": "/static/options/floorings/laminate-dark.jpg" },
+      { "name": "Laminate - Light Grey Oak", "price": 90, "image": "/static/options/floorings/laminate-light.jpg" }
+    ],
+    "Engineered Wood": [
+      { "name": "Engineered Wood - Light Maple", "price": 180, "image": "/static/options/floorings/Engineered-Wood1.webp" },
+      { "name": "Engineered Wood - Natural Oak", "price": 190, "image": "/static/options/floorings/Engineered-Wood2.webp" }
+    ],
+    "Solid Hardwood": [
+      { "name": "Solid Hardwood - Dark Walnut", "price": 275, "image": "/static/options/floorings/solidhardwood1.jpg" },
+      { "name": "Solid Hardwood - Classic Herringbone", "price": 300, "image": "/static/options/floorings/solidhardwood2.jpg" }
+    ],
+    "Luxury Vinyl Tile": [
+      { "name": "Luxury Vinyl Tile - Grey Oak", "price": 150, "image": "/static/options/floorings/Luxury-Vinyl-Tile1.jpg" },
+      { "name": "Luxury Vinyl Tile - Charcoal Slate", "price": 160, "image": "/static/options/floorings/Luxury-Vinyl-Tile2.jpg" }
+    ]
+  },
+  "Cabinetry": {
+    "Cabinets": [
+      { "name": "Pure Whiter", "price": 0, "image": "/static/options/kitchen/cabinet1.png" },
+      { "name": "Arctic Wind", "price": 250, "image": "/static/options/kitchen/cabinet2.png" },
+      { "name": "Cream Lily", "price": 350, "image": "/static/options/kitchen/cabinet3.png" },
+      { "name": "Willoe Bark", "price": 300, "image": "/static/options/kitchen/cabinet4.png" },
+      { "name": "Soothing Gray", "price": 300, "image": "/static/options/kitchen/cabinet5.png" },
+      { "name": "Crisp Ocean", "price": 300, "image": "/static/options/kitchen/cabinet6.png" },
+      { "name": "Dutch Gray", "price": 300, "image": "/static/options/kitchen/cabinet7.png" },
+      { "name": "Bear Lake Blue", "price": 300, "image": "/static/options/kitchen/cabinet8.png" },
+      { "name": "Navy Stone", "price": 300, "image": "/static/options/kitchen/cabinet9.png" },
+      { "name": "Dense Gray", "price": 300, "image": "/static/options/kitchen/cabinet10.png" },
+      { "name": "Evening Forests", "price": 300, "image": "/static/options/kitchen/cabinet11.png" },
+      { "name": "Top Gat Black", "price": 300, "image": "/static/options/kitchen/cabinet12.png" }
+      
+    ]
+  },
+  "Worktops": {
+    "Countertops": [
+      { "name": "Standard Laminate", "price": 0, "image": "/static/options/kitchen/standard-laminate.png" },
+      { "name": "Quartz Stone", "price": 400, "image": "/static/options/kitchen/Quartz-Stone.png" },
+      { "name": "Granite - Black", "price": 450, "image": "/static/options/kitchen/Granite-Black.png" },
+      { "name": "Marble Effect", "price": 500, "image": "/static/options/kitchen/Marble-Effect.png" }
+    ],
+    "Backsplash": [
+      { "name": "Standard White Tiles", "price": 0, "image": "/static/options/kitchen/Standard-White-Tiles.png" },
+      { "name": "Subway Tiles - Grey", "price": 100, "image": "/static/options/kitchen/Subway-Tiles-Grey.png" },
+      { "name": "Glass Splashback", "price": 180, "image": "/static/options/kitchen/Glass-Splashback.png" },
+      { "name": "Patterned Tiles", "price": 200, "image": "/static/options/kitchen/Patterned-Tiles.png" }
+    ]
+  },
+  "Appliances & Fixtures": {
+    "Appliances": [
+      { "name": "Standard Electric Oven", "price": 150 },
+      { "name": "Microwave", "price": 450 },
+      { "name": "Induction Hob 4 burner", "price": 0 },
+      { "name": "Induction Hob 6 burner", "price": 250 },
+      { "name": "Gas Hob 4 burner", "price": 200 },
+      { "name": "Gas Hob 6 burner", "price": 300 },
+      { "name": "Integrated Dishwasher", "price": 300 },
+      { "name": "Integrated Fridge Freezer", "price": 400 }
+    ]
+  }
+},
+
+
+  "Hall": {
+  "Wall Finish": {
+    "Paint Colors": [
+      { name: "Matt Emulsion - White", price: 0, color: "#ffffff" },
+      { name: "Matt Emulsion - Cream", price: 0, color: "#FFF8DC" },
+      { name: "Matt Emulsion - Soft Grey", price: 10, color: "#D3D3D3" },
+      { name: "Matt Emulsion - Sage Green", price: 15, color: "#9CAF88" },
+      { name: "Matt Emulsion - Pale Blue", price: 15, color: "#B0E0E6" },
+      { name: "Satin Finish - White", price: 25, color: "#FEFEFE" },
+      { name: "Satin Finish - Cream", price: 25, color: "#FFFDD0" },
+      { name: "Custom Colour", price: 50, custom: true }
+    ],
+    "Wall Panels / Accent Walls": [
+      { name: "Soft Paneling - Sage Green", price: 150, image: "/static/options/walls/soft-green-panel.jpg" },
+      { name: "Black Geometric Wall", price: 180, image: "/static/options/walls/black-geometric.jpg" },
+      { name: "Chevron Panel - White", price: 160, image: "/static/options/walls/chevron-white.jpg" },
+      { name: "Luxury Black-Gold Grid Panel", price: 200, image: "/static/options/walls/black-gold-luxury.jpg" }
+    ]
+  },
+  "Flooring": {
+    "Laminate": [
+      { name: "Laminate - Cocoa Oak", price: 85, image: "/static/options/floorings/laminate-dark.jpg" },
+      { name: "Laminate - Light Grey Oak", price: 90, image: "/static/options/floorings/laminate-light.jpg" }
+    ],
+    "Engineered Wood": [
+      { name: "Engineered Wood - Light Maple", price: 180, image: "/static/options/floorings/Engineered-Wood1.webp" },
+      { name: "Engineered Wood - Natural Oak", price: 190, image: "/static/options/floorings/Engineered-Wood2.webp" }
+    ],
+    "Solid Hardwood": [
+      { name: "Solid Hardwood - Dark Walnut", price: 275, image: "/static/options/floorings/solidhardwood1.jpg" },
+      { name: "Solid Hardwood - Classic Herringbone", price: 300, image: "/static/options/floorings/solidhardwood2.jpg" }
+    ],
+    "Luxury Vinyl Tile": [
+      { name: "Luxury Vinyl Tile - Grey Oak", price: 150, image: "/static/options/floorings/Luxury-Vinyl-Tile1.jpg" },
+      { name: "Luxury Vinyl Tile - Charcoal Slate", price: 160, image: "/static/options/floorings/Luxury-Vinyl-Tile2.jpg" }
+    ]
+  },
+  "Furniture":{
+  "Furniture": [
+    { name: "Console Table", price: 0 },
+    { name: "Modern Bench", price: 60 }
+  ]
+},
+  "Lighting": {
+    "Fixtures": [
+      { name: "Standard Ceiling Light", price: 0 },
+      { name: "Chandelier - Compact Modern", price: 180 },
+      { name: "Recessed Spotlights", price: 150 },
+      { name: "Wall Sconces", price: 90 }
+    ]
+  },
+}
+};
+
+function updateTotal() {
+  const total = Object.values(selections).reduce((sum, val) => sum + val, basePrice);
+  document.getElementById("total-cost").textContent = "£" + total.toLocaleString();
+}
+
+function createOptionCard(opt, key, groupSelector) {
+  const card = document.createElement("div");
+  card.className = "option-card";
+  card.dataset.name = opt.name;
+  card.dataset.price = opt.price || 0;
+  card.dataset.key = key;
+
+  if (opt.image) {
+    const img = document.createElement("img");
+    img.src = API + opt.image; 
+    card.appendChild(img);
+  }
+
+  if (opt.color) {
+    const swatch = document.createElement("div");
+    swatch.style.background = opt.color;
+    swatch.style.width = "40px";
+    swatch.style.height = "40px";
+    swatch.style.borderRadius = "6px";
+    swatch.style.border = "1px solid #ccc";
+    card.appendChild(swatch);
+  }
+
+  if (opt.custom) {
+    const input = document.createElement("input");
+    input.type = "color";
+    input.addEventListener("input", () => {
+      selections[key] = opt.price;
+      selectedCustomColor = input.value;
+      card.classList.add("selected");
+      updateTotal();
+    });
+    card.appendChild(input);
+  }
+
+  const title = document.createElement("div");
+  title.className = "option-title";
+  title.textContent = opt.name;
+  card.appendChild(title);
+
+  const cost = document.createElement("div");
+  cost.className = "option-price";
+  cost.textContent = opt.price > 0 ? `+ £${opt.price}` : "Free";
+  card.appendChild(cost);
+
+  if (!opt.custom) {
+  card.addEventListener("click", () => {
+    const exclusiveGroup = isExclusiveSelection(groupSelector);
+    const scopedExclusiveGroup = exclusiveGroup ? `${groupSelector.split("-")[0]}-${exclusiveGroup}` : null;
+
+    const alreadySelected = card.classList.contains("selected");
+
+    if (!exclusiveGroup) {
+      // Multi-select
+      if (alreadySelected) {
+        card.classList.remove("selected");
+        delete selections[key];
+      } else {
+        card.classList.add("selected");
+        selections[key] = opt.price;
+      }
+    } else {
+      // Single-select across shared exclusive group
+      const allCards = document.querySelectorAll(".option-card");
+      allCards.forEach(c => {
+        const group = isExclusiveSelection(c.dataset.group);
+        const cardScopedGroup = group ? `${c.dataset.group.split("-")[0]}-${group}` : null;
+        if (cardScopedGroup === scopedExclusiveGroup) {
+          c.classList.remove("selected");
+          delete selections[c.dataset.key];
+       }
+      });
+
+
+      if (!alreadySelected) {
+        card.classList.add("selected");
+        selections[key] = opt.price;
+      }
+    }
+
+    updateTotal();
+  });
+}
+
+
+
+
+  if (groupSelector) card.setAttribute("data-group", groupSelector);
+
+  return card;
+}
+
+function renderRooms(roomConfig = {}) {
+  const container = document.getElementById("customization-sections");
+  container.innerHTML = "";
+
+  const finalConfig = { ...DEFAULT_ROOMS, ...roomConfig };
+
+  Object.entries(finalConfig).forEach(([roomType, count]) => {
+    const optionsForRoom = ROOM_OPTIONS[roomType];
+    if (!optionsForRoom) return;
+
+    for (let i = 1; i <= count; i++) {
+      const section = document.createElement("div");
+      section.className = "room-group";
+
+      const header = document.createElement("div");
+      header.className = "room-header";
+
+      const title = document.createElement("span");
+      title.textContent = (roomType === "Kitchen" || roomType === "Hall") ? roomType : `${roomType} ${i}`;
+
+      const arrow = document.createElement("span");
+      arrow.className = "arrow";
+      arrow.innerHTML = "▶";
+
+      header.appendChild(title);
+      header.appendChild(arrow);
+
+      const optionsDiv = document.createElement("div");
+      optionsDiv.className = "room-options";
+
+      header.addEventListener("click", () => {
+        optionsDiv.classList.toggle("active");
+        arrow.classList.toggle("rotate");
+      });
+
+     
+      Object.entries(optionsForRoom).forEach(([groupName, groupOptions]) => {
+        if (typeof groupOptions === "object" && !Array.isArray(groupOptions)) {
+          
+          const mainWrapper = document.createElement("div");
+          mainWrapper.className = "option-subgroup";
+
+          const mainToggle = document.createElement("div");
+          mainToggle.className = "option-group-title sub-toggle";
+          mainToggle.style.cursor = "pointer";
+          mainToggle.style.display = "flex";
+          mainToggle.style.justifyContent = "space-between";
+          mainToggle.style.alignItems = "center";
+          mainToggle.textContent = groupName;
+
+          const arrowIcon = document.createElement("span");
+          arrowIcon.className = "arrow";
+          arrowIcon.innerHTML = "▶";
+          mainToggle.appendChild(arrowIcon);
+
+          const nestedGroupContainer = document.createElement("div");
+          nestedGroupContainer.style.display = "none";
+
+          mainToggle.addEventListener("click", () => {
+            const isVisible = nestedGroupContainer.style.display === "block";
+            nestedGroupContainer.style.display = isVisible ? "none" : "block";
+            arrowIcon.classList.toggle("rotate");
+          });
+
+          mainWrapper.appendChild(mainToggle);
+          mainWrapper.appendChild(nestedGroupContainer);
+          optionsDiv.appendChild(mainWrapper);
+
+          Object.entries(groupOptions).forEach(([subGroupName, subOptions]) => {
+            const groupWrapper = document.createElement("div");
+
+            const groupTitle = document.createElement("div");
+            groupTitle.className = "option-group-title";
+            groupTitle.textContent = subGroupName;
+            groupWrapper.appendChild(groupTitle);
+
+            const group = document.createElement("div");
+            group.className = "option-group";
+            groupWrapper.appendChild(group);
+
+            const groupId = `${roomType}-${i}-${groupName}-${subGroupName}`;
+
+            subOptions.forEach(opt => {
+              const key = `${roomType} ${i}:${opt.name}`;
+              const card = createOptionCard(opt, key, groupId);
+              group.appendChild(card);
+            });
+
+            nestedGroupContainer.appendChild(groupWrapper);
+          });
+
+        } else {
+          
+          const groupWrapper = document.createElement("div");
+
+          const groupTitle = document.createElement("div");
+          groupTitle.className = "option-group-title";
+          groupTitle.textContent = groupName;
+          groupWrapper.appendChild(groupTitle);
+
+          const group = document.createElement("div");
+          group.className = "option-group";
+          groupWrapper.appendChild(group);
+
+          const groupId = `${roomType}-${i}-${groupName}`;
+
+          groupOptions.forEach(opt => {
+            const key = `${roomType} ${i}:${opt.name}`;
+            const card = createOptionCard(opt, key, groupId);
+            group.appendChild(card);
+          });
+
+          optionsDiv.appendChild(groupWrapper);
+        }
+      });
+
+      section.appendChild(header);
+      section.appendChild(optionsDiv);
+      container.appendChild(section);
+    }
+  });
+}
+
+
+
+function renderOptionCard(opt, roomType, i) {
+  const key = `${roomType} ${i}:${opt.name}`;
+  const card = document.createElement("div");
+  card.className = "option-card";
+  card.dataset.name = opt.name;
+  card.dataset.price = opt.price || 0;
+
+  if (opt.image) {
+    const img = document.createElement("img");
+    img.src = opt.image;
+    card.appendChild(img);
+  }
+
+  if (opt.color) {
+    const swatch = document.createElement("div");
+    swatch.style.background = opt.color;
+    swatch.style.width = "40px";
+    swatch.style.height = "40px";
+    swatch.style.borderRadius = "6px";
+    swatch.style.border = "1px solid #ccc";
+    card.appendChild(swatch);
+  }
+
+  if (opt.custom) {
+  const input = document.createElement("input");
+  input.type = "color";
+  input.value = "#ffffff";
+  input.style.marginLeft = "auto";
+  
+  function handleSelection() {
+    selections[key] = opt.price;
+    selectedCustomColor = input.value;
+    card.classList.add("selected");
+    updateTotal();
+  }
+
+  input.addEventListener("input", handleSelection);
+  card.addEventListener("click", handleSelection);
+  card.appendChild(input);
+}
+
+
+  const title = document.createElement("div");
+  title.className = "option-title";
+  title.textContent = opt.name;
+  card.appendChild(title);
+
+  const cost = document.createElement("div");
+  cost.className = "option-price";
+  cost.textContent = opt.price > 0 ? `+ £${opt.price}` : "Free";
+  card.appendChild(cost);
+
+  if (!opt.custom) {
+    card.addEventListener("click", () => {
+      if (card.classList.contains("selected")) {
+        card.classList.remove("selected");
+        delete selections[key];
+      } else {
+        card.classList.add("selected");
+        selections[key] = opt.price;
+      }
+      updateTotal();
+    });
+  }
+
+  return card;
+}
+
+  
+async function fetchHouse() {
+  const token = localStorage.getItem("token");
+  const res = await fetch(`${API}/house/selected-choices/my-selected-house`, {
+    headers: { "Authorization": `Bearer ${token}` }
+  });
+  const data = await res.json();
+  const house = data.house || data;
+  basePrice = house.base_price || 0;
+  localStorage.setItem("house_id", house._id?.$oid || house._id);
+  document.getElementById("house-name").textContent = house.name;
+  document.getElementById("house-location").textContent = house.location;
+  document.getElementById("base-price").textContent = "£" + basePrice.toLocaleString();
+  document.getElementById("layout-image").src = API + house.layout_image;
+
+  // Call updateTotal to show base price immediately
+  updateTotal();
+
+  renderRooms(house.room_config);
+}
+
+
+async function placeOrder() {
+  const token = localStorage.getItem("token");
+  const houseId = localStorage.getItem("house_id");
+  const selectedExtras = {};
+  const selectedStandard = [];
+
+  Object.keys(selections).forEach(key => {
+    const [roomType, itemName] = key.split(":");
+    
+    const price = selections[key];
+
+    // Category detection
+    let categoryFound = "Unknown";
+    const roomKey = roomType.split(" ")[0];
+    const roomOptions = ROOM_OPTIONS[roomKey];
+
+    if (roomOptions) {
+      for (const [category, group] of Object.entries(roomOptions)) {
+        if (Array.isArray(group)) {
+          if (group.find(opt => opt.name === itemName)) {
+            categoryFound = category;
+            break;
+          }
+        } else if (typeof group === "object") {
+          for (const [subCategory, subOptions] of Object.entries(group)) {
+            if (Array.isArray(subOptions) && subOptions.find(opt => opt.name === itemName)) {
+              categoryFound = `${category} > ${subCategory}`;
+              break;
+            }
+          }
+        }
+        if (categoryFound !== "Unknown") break;
+      }
+    }
+
+    // Sort selections
+    if (price > 0) {
+      selectedExtras[itemName] = {
+        price: price,
+        category: categoryFound
+      };
+    } else {
+      selectedStandard.push({
+        name: itemName,
+        category: categoryFound
+      });
+    }
+  });
+
+  try {
+    // Save customization
+    const res = await fetch(`${API}/selected-choices/save-customization`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        house_id: houseId,
+        selected_standard: selectedStandard,
+        selected_extras: selectedExtras,
+        custom_color_value: selectedCustomColor
+      })
+    });
+
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || "Customization failed");
+
+    // Place order
+    const orderRes = await fetch(`${API}/orders/place`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${token}`,
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        house_id: houseId,
+        selected_standard: selectedStandard,
+        selected_extras: selectedExtras
+      })
+    });
+
+    const orderData = await orderRes.json();
+    if (orderRes.ok && orderData.order) {
+      alert("Order placed successfully!");
+      window.location.href = "buyer-dashboard.html";
+    } else {
+      throw new Error(orderData.error || "Order failed");
+    }
+  } catch (err) {
+    console.error(err);
+    alert("Something went wrong. Please try again.");
+  }
+}
+
+
+
+
+
+function goToDashboard() {
+  window.location.href = "buyer-dashboard.html";
+}
+
+
+document.addEventListener("click", function (e) {
+  if (e.target.tagName === "IMG" && e.target.closest(".option-card")) {
+    const imgSrc = e.target.src;
+    const modal = document.createElement("div");
+    modal.style.position = "fixed";
+    modal.style.top = "0";
+    modal.style.left = "0";
+    modal.style.width = "100vw";
+    modal.style.height = "100vh";
+    modal.style.backgroundColor = "rgba(0,0,0,0.8)";
+    modal.style.display = "flex";
+    modal.style.justifyContent = "center";
+    modal.style.alignItems = "center";
+    modal.style.zIndex = "1000";
+    modal.style.cursor = "zoom-out";
+
+    const img = document.createElement("img");
+    img.src = imgSrc;
+    img.style.maxWidth = "90vw";
+    img.style.maxHeight = "90vh";
+    img.style.borderRadius = "10px";
+    modal.appendChild(img);
+
+    modal.addEventListener("click", () => document.body.removeChild(modal));
+    document.body.appendChild(modal);
+  }
+});
+
+
+
+fetchHouse();
+
+</script>
+</body>
+</html>

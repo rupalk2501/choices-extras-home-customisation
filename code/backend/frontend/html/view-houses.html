@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Available Houses</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
+  <style>
+    body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: #f9f9f9;
+  color: #333;
+}
+
+.top-bar {
+  background: #ffffff;
+  padding: 15px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  align-items: center;
+  border-bottom: 1px solid #e2e8f0;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.03);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.top-bar input,
+.top-bar select,
+.top-bar button {
+  padding: 10px 12px;
+  font-size: 14px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e0;
+  background-color: #fff;
+  transition: border-color 0.3s ease;
+}
+
+.top-bar input:focus,
+.top-bar select:focus {
+  outline: none;
+  border-color: #6c63ff;
+  box-shadow: 0 0 0 2px rgba(108, 99, 255, 0.2);
+}
+
+.container-3col {
+  display: flex;
+  height: calc(100vh - 140px);
+}
+
+#house-list {
+  flex: 2;
+  overflow-y: auto;
+  padding: 20px;
+  background: #f9f9f9;
+}
+
+#map {
+  flex: 1;
+  height: 100%;
+  position: sticky;
+  top: 120px;
+  border-left: 1px solid #e2e8f0;
+}
+
+.house-card {
+  display: flex;
+  gap: 20px;
+  background: white;
+  margin-bottom: 24px;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
+  transition: border 0.3s ease;
+}
+
+.carousel {
+  width: 250px;
+  flex-shrink: 0;
+  text-align: center;
+}
+
+.carousel-image {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+  border-radius: 8px;
+}
+
+.carousel button {
+  margin-top: 6px;
+  padding: 6px 12px;
+  border-radius: 6px;
+  border: none;
+  background: #6c63ff;
+  color: white;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+.carousel button:hover {
+  background-color: #574fd6;
+}
+
+.house-details {
+  flex: 1;
+  text-align: left;
+}
+
+.house-details h3 {
+  margin: 6px 0;
+  font-size: 1.2rem;
+  color: #2d3748;
+}
+
+.house-details a {
+  color: #4a5568;
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.house-details a:hover {
+  color: #6c63ff;
+  text-decoration: underline;
+}
+
+.house-details p {
+  margin: 6px 0;
+  font-size: 14px;
+  color: #555;
+}
+
+.house-details button {
+  margin-top: 10px;
+  padding: 10px 20px;
+  background-color: #4CAF50;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.3s ease;
+}
+
+.house-details button:hover {
+  background-color: #388e3c;
+}
+
+.house-card.selected {
+  border: 2px solid #6c63ff;
+  background-color: #f0f4ff;
+  scroll-margin-top: 100px;
+}
+
+  </style>
+</head>
+<body>
+
+  <div class="top-bar">
+    <input type="text" id="location" placeholder="Search by location or pin code" />
+    <input type="number" id="minPrice" placeholder="Min Price" />
+    <input type="number" id="maxPrice" placeholder="Max Price" />
+    <select id="minBeds">
+      <option value="">Min Beds</option>
+      <option>1</option><option>2</option><option>3</option><option>4</option>
+    </select>
+    <select id="maxBeds">
+      <option value="">Max Beds</option>
+      <option>1</option><option>2</option><option>3</option><option>4+</option>
+    </select>
+    <button onclick="applyFilters()">Filter</button>
+    <button onclick="clearFilters()">Clear Filters</button>
+  </div>
+
+  <div id="statusFilterContainer" style="display: none; text-align: center; margin: 10px;">
+    <label>Status Filter:</label>
+    <select id="statusFilter">
+      <option value="">All</option>
+      <option value="available">Available</option>
+      <option value="reserved">Reserved</option>
+    </select>
+  </div>
+
+  <div style="text-align: center;">
+    <button onclick="goBackToDashboard()" style="padding: 8px 16px; background: #6c63ff; color: white; border: none; border-radius: 6px; cursor: pointer;">
+      ← Back to Dashboard
+    </button>
+  </div>
+
+  <div class="container-3col">
+    <div id="house-list">Loading houses...</div>
+    <div id="map"></div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
+  <script>
+    const map = L.map('map').setView([51.509865, -0.118092], 6);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    let allHouses = [];
+
+    function getUserRole() {
+      const token = localStorage.getItem("token");
+      if (!token) return null;
+      try {
+        return JSON.parse(atob(token.split('.')[1])).role;
+      } catch {
+        return null;
+      }
+    }
+
+    const userRole = getUserRole();
+    if (userRole === "Developer") {
+      document.getElementById("statusFilterContainer").style.display = "block";
+    }
+
+    async function loadHouses(status = "") {
+      const token = localStorage.getItem("token");
+      const query = status ? `?status=${status}` : "";
+      const res = await fetch(`/house/view${query}`, {
+        headers: { "Authorization": `Bearer ${token}` }
+      });
+
+      const { houses } = await res.json();
+      allHouses = houses;
+      displayHouses(houses);
+    }
+
+    function displayHouses(houses) {
+      const houseList = document.getElementById("house-list");
+      houseList.innerHTML = "";
+      map.eachLayer(layer => { if (layer instanceof L.Marker) map.removeLayer(layer); });
+
+      houses.forEach((house, index) => {
+        const marker = L.marker([house.latitude, house.longitude]).addTo(map);
+        marker.bindPopup(`<strong>${house.name}</strong><br>£${house.base_price}`);
+
+        if (userRole === "Home Buyer") {
+          marker.on("click", () => {
+            document.querySelectorAll(".house-card").forEach(c => c.classList.remove("selected"));
+            const cards = document.querySelectorAll(".house-card");
+            const target = cards[index];
+            if (target) {
+              target.classList.add("selected");
+              target.scrollIntoView({ behavior: "smooth", block: "start" });
+            }
+          });
+        }
+
+        const images = house.images || [];
+        const firstImage = images.length > 0 ? `http://127.0.0.1:5000${images[0]}` : "https://via.placeholder.com/250x180?text=No+Image";
+        const card = document.createElement("div");
+        card.className = "house-card";
+
+        card.innerHTML = `
+          <div class="carousel">
+            <img id="carousel-img-${index}" src="${firstImage}" class="carousel-image">
+            ${images.length > 1 ? `
+              <button onclick="showPrevImage(${index})">←</button>
+              <button onclick="showNextImage(${index})">→</button>
+            ` : ""}
+          </div>
+          <div class="house-details">
+            <h3><a href="house-detail.html?id=${house._id}">${house.name}</a></h3>
+            <p><strong>Location:</strong> ${house.location}</p>
+            <p><strong>Pin Code:</strong> ${house.postcode}</p>
+            <p><strong>Price:</strong> £${house.base_price}</p>
+            <p><strong>Bedrooms:</strong> ${house.bedrooms} | <strong>Bathrooms:</strong> ${house.bathrooms}</p>
+            <p><strong>Area:</strong> ${house.area} sqft</p>
+            <p>${house.description?.slice(0, 100)}...</p>
+            ${
+              house.status === "reserved"
+                ? `<span style="background-color: crimson; color: white; padding: 4px 8px; border-radius: 6px; font-size: 13px;">Reserved</span>`
+                : userRole === "Home Buyer"
+                ? `<a href="house-detail.html?id=${house._id}">
+                      <button>View Details</button>
+                </a>`
+                : ""
+
+            }
+          </div>
+        `;
+
+        houseList.appendChild(card);
+        window[`carouselImages_${index}`] = images;
+        window[`carouselIndex_${index}`] = 0;
+      });
+    }
+
+    function showPrevImage(index) {
+      const images = window[`carouselImages_${index}`];
+      let current = window[`carouselIndex_${index}`];
+      current = (current - 1 + images.length) % images.length;
+      window[`carouselIndex_${index}`] = current;
+      document.getElementById(`carousel-img-${index}`).src = `http://127.0.0.1:5000${images[current]}`;
+    }
+
+    function showNextImage(index) {
+      const images = window[`carouselImages_${index}`];
+      let current = window[`carouselIndex_${index}`];
+      current = (current + 1) % images.length;
+      window[`carouselIndex_${index}`] = current;
+      document.getElementById(`carousel-img-${index}`).src = `http://127.0.0.1:5000${images[current]}`;
+    }
+
+    function applyFilters() {
+      const location = document.getElementById("location").value.toLowerCase();
+      const minPrice = parseInt(document.getElementById("minPrice").value) || 0;
+      const maxPrice = parseInt(document.getElementById("maxPrice").value) || Number.MAX_VALUE;
+      const minBeds = parseInt(document.getElementById("minBeds").value) || 0;
+      const maxBeds = parseInt(document.getElementById("maxBeds").value) || Number.MAX_VALUE;
+
+      const filtered = allHouses.filter(h =>
+        (!location || h.location.toLowerCase().includes(location) || h.postcode.includes(location)) &&
+        h.base_price >= minPrice &&
+        h.base_price <= maxPrice &&
+        h.bedrooms >= minBeds &&
+        h.bedrooms <= maxBeds
+      );
+      displayHouses(filtered);
+    }
+
+    function clearFilters() {
+      document.getElementById("location").value = "";
+      document.getElementById("minPrice").value = "";
+      document.getElementById("maxPrice").value = "";
+      document.getElementById("minBeds").value = "";
+      document.getElementById("maxBeds").value = "";
+      displayHouses(allHouses);
+    }
+
+    async function reserveHouse(houseId) {
+      const token = localStorage.getItem("token");
+      const res = await fetch('/house/api/houses/reserve', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ house_id: houseId })
+      });
+
+      const data = await res.json();
+      if (res.ok) {
+        alert("House reserved successfully!");
+        window.location.href = "customize-house.html";
+      } else {
+        alert(data.error || "Reservation failed.");
+      }
+    }
+
+    function goBackToDashboard() {
+      const role = getUserRole();
+      const dashboardMap = {
+        "Home Buyer": "buyer-dashboard.html",
+        "Developer": "developer-dashboard.html",
+        "Supplier": "supplier-dashboard.html",
+      };
+      window.location.href = dashboardMap[role] || "login.html";
+    }
+
+    document.getElementById("statusFilter").addEventListener("change", function () {
+      loadHouses(this.value);
+    });
+
+    loadHouses();
+  </script>
+
+</body>
+</html>

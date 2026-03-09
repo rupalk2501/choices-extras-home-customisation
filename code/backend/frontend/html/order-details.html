@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Order Details</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+  box-sizing: border-box;
+  font-family: 'Poppins', sans-serif;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background-color: #f9f9f9;
+  color: #333;
+  padding: 2rem;
+  min-height: 100vh;
+}
+
+header {
+  background: #4a90e2;
+  color: white;
+  padding: 1.5rem 2rem;
+  border-radius: 16px;
+  margin-bottom: 2rem;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+header h1 {
+  margin-bottom: 1rem;
+  font-size: 2rem;
+}
+
+button {
+  padding: 10px 20px;
+  background-color: #6c63ff;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s ease;
+}
+
+button:hover {
+  background-color: #574fd6;
+}
+
+main {
+  max-width: 1200px;
+  margin: auto;
+  background: white;
+  border-radius: 16px;
+  padding: 2rem;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+h2 {
+  text-align: center;
+  margin-bottom: 1.5rem;
+  color: #333;
+}
+
+.section {
+  margin-bottom: 2rem;
+}
+
+label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+input[type="date"],
+select {
+  padding: 0.6rem;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  width: 100%;
+  font-size: 15px;
+  background-color: #f9f9f9;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 1rem;
+  font-size: 14px;
+}
+
+th, td {
+  padding: 0.75rem 1rem;
+  text-align: left;
+  vertical-align: middle;
+  border-bottom: 1px solid #ddd;
+}
+
+th {
+  background-color: #f1f5f9;
+  font-weight: 600;
+}
+
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Order Details</h1>
+  <button onclick="goBack()">← Back to Orders</button>
+</header>
+
+<main>
+  <div id="order-info" class="section"></div>
+  <div id="developer-panel" class="section" style="display: none;"></div>
+  <div id="supplier-panel" class="section" style="display: none;"></div>
+</main>
+
+<script>
+function goBack() {
+  const role = localStorage.getItem("role");
+  if (["Home Buyer", "Developer", "Supplier"].includes(role)) {
+    window.location.href = "orders.html";
+  } else {
+    window.location.href = "login.html";
+  }
+}
+
+async function loadOrderDetails() {
+  const orderId = new URLSearchParams(window.location.search).get("id");
+  const token = localStorage.getItem("token");
+  const role = localStorage.getItem("role");
+  const infoDiv = document.getElementById("order-info");
+
+  const res = await fetch(`http://127.0.0.1:5000/orders/${orderId}`, {
+    headers: { Authorization: `Bearer ${token}` }
+  });
+
+  const data = await res.json();
+  if (!res.ok) return alert("Failed to load order");
+
+  const order = data.order;
+
+  const standardDelivery = order.standard_delivery || {};
+  const selectedStandard = order.selected_standard || {};
+  Object.entries(standardDelivery).forEach(([key, date]) => {
+    if (!selectedStandard[key]) selectedStandard[key] = {};
+    selectedStandard[key].delivery_date = date;
+  });
+  order.selected_standard = selectedStandard;
+
+  const supplierStatus = order.supplier_status || {};
+  Object.entries(supplierStatus).forEach(([key, status]) => {
+    if (order.selected_standard[key]) order.selected_standard[key].status = status;
+    if (order.selected_extras[key]) order.selected_extras[key].status = status;
+  });
+
+  infoDiv.innerHTML = `
+    <h2>Order Summary</h2>
+    <p><strong>Order ID:</strong> ${order.order_id}</p>
+    <p><strong>House:</strong> ${order.house?.name || "N/A"}</p>
+    <p><strong>Total Cost:</strong> £${order.total_cost}</p>
+    <p><strong>Base Price:</strong> £${order.base_price}</p>
+  `;
+
+  const formatItemLabel = (item, key, type) => {
+    const name = item.name || key;
+    const category = item.category ? ` - ${item.category}` : "";
+    const price = item.price ? ` - £${item.price}` : "";
+    return `${name} (${type}${category}${price})`;
+  };
+
+  if (role === "Developer") {
+    const devPanel = document.getElementById("developer-panel");
+    devPanel.style.display = "block";
+
+    const buyerStatusOptions = [
+      "Pending", "In Progress", "Materials Ordered",
+      "Materials Delivered", "Finishing Stage", "Ready for Handover", "Completed"
+    ];
+    const currentBuyerStatus = order.buyer_status || "Pending";
+
+    const standardItems = Object.entries(order.selected_standard || {});
+    const extraItems = Object.entries(order.selected_extras || {});
+
+    let html = `
+      <h3>Update Buyer Status</h3>
+      <div class="form-group">
+        <label>House Build Status</label>
+        <select id="buyer-status">
+          ${buyerStatusOptions.map(status => `
+            <option value="${status}" ${status === currentBuyerStatus ? "selected" : ""}>${status}</option>
+          `).join("")}
+        </select>
+      </div>
+
+      <h3>Set Delivery Date</h3>
+      <form id="delivery-form">
+        <table>
+          <thead>
+            <tr><th>Item</th><th>Delivery Date</th><th>Supplier Status</th></tr>
+          </thead>
+          <tbody>
+            ${[...standardItems, ...extraItems].map(([key, item]) => {
+              const type = item.group || (order.selected_standard[key] ? "Standard" : "Extra");
+              return `
+                <tr>
+                  <td>
+                    ${formatItemLabel(item, key, type)}
+                    ${item.hex ? `<div style="display:inline-block; width:20px; height:20px; background-color:${item.hex}; border:1px solid #000; margin-left:10px;"></div> (${item.hex})` : ""}
+                  </td>
+
+                  <td><input type="date" name="${type.toLowerCase()}_${key}" value="${item.delivery_date || ""}" /></td>
+                  <td>${item.status || "Pending"}</td>
+                </tr>
+              `;
+            }).join("")}
+          </tbody>
+        </table>
+        <button type="submit" style="margin-top: 1rem;">Save Updates</button>
+      </form>
+    `;
+    devPanel.innerHTML = html;
+
+    document.getElementById("delivery-form").addEventListener("submit", async e => {
+      e.preventDefault();
+      const formData = new FormData(e.target);
+      const updates = { standards: {}, extras: {} };
+
+      formData.forEach((value, key) => {
+        if (key.startsWith("standard_")) updates.standards[key.replace("standard_", "")] = { delivery_date: value };
+        else if (key.startsWith("extra_")) updates.extras[key.replace("extra_", "")] = { delivery_date: value };
+      });
+
+      const buyerStatus = document.getElementById("buyer-status").value;
+
+      const res = await fetch("http://127.0.0.1:5000/orders/update-delivery-dates", {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({ order_id: order.order_id, updates, buyer_status: buyerStatus })
+      });
+
+      const result = await res.json();
+      if (res.ok) {
+        alert("Updates saved successfully!");
+        loadOrderDetails();
+      } else {
+        alert("Failed to update.");
+      }
+    });
+  }
+
+  if (role === "Supplier") {
+    const supplierPanel = document.getElementById("supplier-panel");
+    supplierPanel.style.display = "block";
+
+    const combinedItems = [];
+
+    Object.entries(order.selected_standard || {}).forEach(([key, item]) => {
+      combinedItems.push({ ...item, key, group: "standard", type: "Standard" });
+    });
+
+    Object.entries(order.selected_extras || {}).forEach(([key, item]) => {
+      combinedItems.push({ ...item, key, group: "extra", type: "Extra" });
+    });
+
+    supplierPanel.innerHTML = `
+      <h3>Update Status (Extras + Standard)</h3>
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Delivery Date</th><th>Update Status</th></tr>
+        </thead>
+        <tbody>
+          ${combinedItems.map((item, index) => `
+            <tr id="row-${index}">
+              <td>
+                ${item.name || item.key} (${item.type})
+                ${item.hex ? `<div style="display:inline-block; width:20px; height:20px; background-color:${item.hex}; border:1px solid #000; margin-left:10px;"></div> (${item.hex})` : ""}
+              </td>
+
+              <td>${item.delivery_date || "Not set"}</td>
+              <td>
+                <select id="status-${index}">
+                  <option value="">-- Select Status --</option>
+                  <option value="Confirmed" ${item.status === "Confirmed" ? "selected" : ""}>Confirmed</option>
+                  <option value="In Progress" ${item.status === "In Progress" ? "selected" : ""}>In Progress</option>
+                  <option value="Shipped" ${item.status === "Shipped" ? "selected" : ""}>Shipped</option>
+                </select>
+                <button onclick="saveSupplierStatus(${index})">Save</button>
+                <span id="spinner-${index}" style="display:none;"></span>
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+    `;
+
+    window.saveSupplierStatus = async function(index) {
+      const supplierName = localStorage.getItem("name") || "Unknown Supplier";
+      const item = combinedItems[index];
+      const newStatus = document.getElementById(`status-${index}`).value;
+
+      const btn = document.querySelector(`#row-${index} button`);
+      const spinner = document.getElementById(`spinner-${index}`);
+
+      btn.disabled = true;
+      spinner.style.display = "inline";
+
+      const res = await fetch(`${window.location.origin}/orders/update-status`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`
+        },
+        body: JSON.stringify({
+          order_id: order.order_id,
+          supplier_name: supplierName,
+          item_name: item.key,
+          item_type: item.group,
+          status: newStatus
+        })
+      });
+
+      spinner.style.display = "none";
+      btn.disabled = false;
+
+      const result = await res.json();
+      if (res.ok) {
+        alert("Status updated successfully!");
+        loadOrderDetails();
+      } else {
+        alert(result.error || "Update failed.");
+      }
+    };
+  }
+
+  if (role === "Home Buyer") {
+    const buyerPanel = document.getElementById("developer-panel");
+    buyerPanel.style.display = "block";
+
+    const standardItems = Object.entries(order.selected_standard || {});
+    const extraItems = Object.entries(order.selected_extras || {});
+
+    let html = "<h3>Your Order Summary</h3>";
+    html += `<p><strong>Build Status:</strong> ${order.buyer_status || "Pending"}</p>`;
+    html += `
+      <table>
+        <thead><tr><th>Item</th></tr></thead>
+        <tbody>
+          ${[...standardItems, ...extraItems].map(([key, item]) => {
+            const label = formatItemLabel(item, key, item.group || "Standard");
+            const hex = item.color_hex || item.hex;
+            const swatch = hex
+              ? `<div style="display:inline-block; width:20px; height:20px; background-color:${hex}; border:1px solid #000; margin-left:10px;"></div> (${hex})`
+              : "";
+            return `<tr><td>${label} ${swatch}</td></tr>`;
+          }).join("")}
+        </tbody>
+      </table>
+    `;
+
+    buyerPanel.innerHTML = html;
+  }
+}
+
+window.onload = loadOrderDetails;
+</script>
+
+</body>
+</html>
